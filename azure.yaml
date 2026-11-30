@@ -9,17 +9,18 @@ hooks:
     posix:
       shell: sh
       run: |
-        uv run python scripts/ensure-resource-group.py &&
-        uv run python scripts/check-model-quota.py &&
-        uv run python scripts/prepare-attendee-roles.py
+        uv run --no-project python scripts/ensure-resource-group.py &&
+        uv run --no-project python scripts/check-model-quota.py &&
+        uv run --no-project python scripts/prepare-attendee-roles.py
     windows:
       shell: pwsh
       run: |
-        uv run python scripts/ensure-resource-group.py
+        uv run --no-project python scripts/ensure-resource-group.py
         if ($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }
-        uv run python scripts/check-model-quota.py
+        uv run --no-project python scripts/check-model-quota.py
         if ($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }
-        uv run python scripts/prepare-attendee-roles.py
+        uv run --no-project python scripts/prepare-attendee-roles.py
+        if ($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }
   postprovision:
     posix:
       shell: sh
