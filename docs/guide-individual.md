@@ -126,6 +126,31 @@ resources must be purged immediately.
 
 ## Troubleshooting
 
+### Package download or TLS failure
+
+The preprovision checks use only Python's standard library. They run with
+`uv run --no-project` and do not install the lab packages. However, `uv sync`,
+postprovision, and the labs still need those packages.
+
+A TLS `HandshakeFailure` does not prove that a package version is faulty.
+Do not disable certificate checks or switch to an unapproved package source.
+
+1. Check the package source selected by your uv environment variables and configuration.
+   uv does not read pip configuration. On a managed device, use your organization's
+   approved uv settings. Do not copy private feed URLs or credentials into the repository.
+1. For a managed-source failure, check package quarantine first. Then check authentication,
+   permissions, and upstream availability. Ask your package-source administrator for help
+   if the required version is not available. Do not bypass the source.
+1. If your network uses a corporate certificate authority, check its approved certificate
+   setup. A uv version that supports `--system-certs` can use the operating system's trust
+   store. This can help when that store contains the required corporate certificate.
+   It does not fix every TLS handshake error. See the [uv TLS certificate guide](https://docs.astral.sh/uv/concepts/authentication/certificates/).
+1. If uv warns that `VIRTUAL_ENV` does not match the project's `.venv`, leave the unrelated
+   virtual environment. Run the documented uv commands from the repository root.
+   Do not use `--active` to select an unrelated environment.
+1. After you correct the package-source or TLS problem, run `uv sync` again.
+   Retry provisioning only after the package setup succeeds.
+
 ### Insufficient model quota
 
 During provisioning, Azure returns an error similar to the following when the target region does

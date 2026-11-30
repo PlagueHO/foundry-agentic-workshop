@@ -406,6 +406,10 @@ delegated, administrator-created resource group.
 
 ## Troubleshooting
 
+For package download errors, TLS `HandshakeFailure`, or a mismatched `VIRTUAL_ENV`,
+see [Package download or TLS failure](./guide-individual.md#package-download-or-tls-failure).
+The same package-source and certificate checks apply to organizer deployments.
+
 ### Insufficient model quota
 
 During provisioning, Azure returns an error similar to the following when the target region does
