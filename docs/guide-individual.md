@@ -126,74 +126,6 @@ resources must be purged immediately.
 
 ## Troubleshooting
 
-### Package download or TLS failure
-
-The preprovision checks use only Python's standard library. They run with
-`uv run --no-project` and do not install the lab packages. However, `uv sync`,
-postprovision, and the labs still need those packages.
-
-A TLS `HandshakeFailure` does not prove that a package version is faulty.
-Do not disable certificate checks or switch to an unapproved package source.
-
-1. Check the package source selected by your uv environment variables and configuration.
-   uv does not read pip configuration. On a managed device, use your organization's
-   approved uv settings. Do not copy private feed URLs or credentials into the repository.
-1. For a managed-source failure, check package quarantine first. Then check authentication,
-   permissions, and upstream availability. Ask your package-source administrator for help
-   if the required version is not available. Do not bypass the source.
-1. If your network uses a corporate certificate authority, check its approved certificate
-   setup. A uv version that supports `--system-certs` can use the operating system's trust
-   store. This can help when that store contains the required corporate certificate.
-   It does not fix every TLS handshake error. See the [uv TLS certificate guide](https://docs.astral.sh/uv/concepts/authentication/certificates/).
-1. If uv warns that `VIRTUAL_ENV` does not match the project's `.venv`, leave the unrelated
-   virtual environment. Run the documented uv commands from the repository root.
-   Do not use `--active` to select an unrelated environment.
-1. After you correct the package-source or TLS problem, retry package setup.
-   Use `uv sync` for lab and development setup. If resource creation succeeded but
-   postprovision failed, use the runtime-only recovery steps below instead.
-
-### Resume postprovision after resource creation
-
-The postprovision hook installs runtime dependencies but excludes the `dev` group.
-It does not require `pylint` or `isort` solely through that group. Runtime package
-downloads can still fail. Excluding `dev` does not skip dependency resolution or
-repair a package-source or network problem.
-
-If Azure resource creation succeeded but the hook failed, do not delete the resources.
-After you correct any remaining package-source problem, run these commands from the
-repository root:
-
-1. Select the same azd environment that you used for provisioning.
-
-   ```bash
-   azd env select <environment-name>
-   ```
-
-1. Optionally, prepare runtime dependencies before retrying the hook.
-   The hook also installs these dependencies when needed.
-
-   ```bash
-   uv sync --no-dev
-   ```
-
-   This exact sync can remove development tools from the project's virtual environment.
-   Use `uv sync` when you need to restore the normal development environment.
-
-1. Run the postprovision hook again.
-
-   ```bash
-   azd hooks run postprovision
-   ```
-
-This command reruns the whole hook, not only the failed script. It can update search
-indexes, shared services, and generated onboarding files. It does not rerun Bicep
-infrastructure provisioning or delete the resources.
-
-The hook uses `--no-active` to keep the project environment even when the wizard
-supplies a different `VIRTUAL_ENV`. This suppresses the mismatch warning; it does not
-repair download errors or use the wizard's environment. Do not add `--active` to
-select an unrelated environment.
-
 ### Insufficient model quota
 
 During provisioning, Azure returns an error similar to the following when the target region does
@@ -271,3 +203,8 @@ Reduce `capacity` for every deployment entry in the file, then run `azd provisio
 > ```bash
 > uv run python scripts/check-model-quota.py
 > ```
+
+### Package or postprovision issues
+
+For package download errors or a failed postprovision hook, see
+[Advanced package troubleshooting](./advanced-package-troubleshooting.md).

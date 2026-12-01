@@ -407,11 +407,11 @@ delegated, administrator-created resource group.
 ## Troubleshooting
 
 For package download errors, TLS `HandshakeFailure`, or a mismatched `VIRTUAL_ENV`,
-see [Package download or TLS failure](./guide-individual.md#package-download-or-tls-failure).
+see [Package download or TLS failure](./advanced-package-troubleshooting.md#package-download-or-tls-failure).
 The same package-source and certificate checks apply to organizer deployments.
 
 If resource creation succeeded but postprovision failed, follow
-[Resume postprovision after resource creation](./guide-individual.md#resume-postprovision-after-resource-creation).
+[Resume postprovision after resource creation](./advanced-package-troubleshooting.md#resume-postprovision-after-resource-creation).
 Select the original azd environment and run `azd hooks run postprovision`.
 The hook excludes development dependencies. It reruns all postprovision tasks and
 can update existing services, indexes, and onboarding files. Resource deletion is

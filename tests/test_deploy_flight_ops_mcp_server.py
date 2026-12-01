@@ -16,3 +16,11 @@ def test_truthy_and_docker_build_args() -> None:
         clear=True,
     ):
         assert deploy_flight_ops._docker_build_args() == ['--build-arg', 'HTTPS_PROXY']
+    with patch.dict(
+        deploy_flight_ops.os.environ,
+        {'UV_DEFAULT_INDEX': 'https://packages.example/simple/'},
+        clear=True,
+    ):
+        assert deploy_flight_ops._docker_build_args() == [
+            '--secret', 'id=cfs_index,env=UV_DEFAULT_INDEX',
+        ]

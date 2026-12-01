@@ -94,10 +94,10 @@ def _load_azd_env() -> dict[str, str]:
 
 
 def _docker_build_args() -> list[str]:
-    """Return package-index and proxy build arguments inherited from the host."""
+    """Return package-index secrets and proxy build arguments inherited from the host."""
     build_args: list[str] = []
     if os.getenv('UV_DEFAULT_INDEX'):
-        build_args.extend(['--build-arg', 'UV_DEFAULT_INDEX'])
+        build_args.extend(['--secret', 'id=cfs_index,env=UV_DEFAULT_INDEX'])
     for variable in _DOCKER_PROXY_VARIABLES:
         if os.getenv(variable) or os.getenv(variable.lower()):
             build_args.extend(['--build-arg', variable])

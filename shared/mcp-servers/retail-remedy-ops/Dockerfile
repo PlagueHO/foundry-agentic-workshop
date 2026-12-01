@@ -11,7 +11,6 @@ WORKDIR /app
 
 # Install dependencies first to leverage Docker layer caching.
 COPY pyproject.toml uv.lock ./
-ARG UV_DEFAULT_INDEX
 ARG HTTP_PROXY
 ARG HTTPS_PROXY
 ARG ALL_PROXY
@@ -20,8 +19,17 @@ ARG http_proxy
 ARG https_proxy
 ARG all_proxy
 ARG no_proxy
-RUN if [ -n "$UV_DEFAULT_INDEX" ]; then export UV_DEFAULT_INDEX; fi; \
-	uv sync --frozen --no-dev --no-install-project
+RUN --mount=type=secret,id=cfs_index,required=false \
+	if [ -s /run/secrets/cfs_index ]; then \
+		set -eu; \
+		uv export --frozen --no-dev --no-emit-project -o /tmp/requirements.txt; \
+		uv venv .venv; \
+		UV_DEFAULT_INDEX="$(cat /run/secrets/cfs_index)" UV_CACHE_DIR=/tmp/uv-cache \
+			uv pip sync --python .venv/bin/python --require-hashes /tmp/requirements.txt; \
+		rm -rf /tmp/requirements.txt /tmp/uv-cache; \
+	else \
+		uv sync --frozen --no-dev --no-install-project; \
+	fi
 
 # Copy the server source and its mock data.
 COPY src/ ./src/

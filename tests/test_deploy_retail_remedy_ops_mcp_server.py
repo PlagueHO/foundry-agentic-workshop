@@ -16,5 +16,5 @@ def test_truthy_and_docker_build_args() -> None:
         clear=True,
     ):
         assert deploy_retail_remedy._docker_build_args() == [
-            '--build-arg', 'UV_DEFAULT_INDEX', '--build-arg', 'HTTPS_PROXY',
+            '--secret', 'id=cfs_index,env=UV_DEFAULT_INDEX', '--build-arg', 'HTTPS_PROXY',
         ]
