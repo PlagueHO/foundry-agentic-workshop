@@ -148,8 +148,51 @@ Do not disable certificate checks or switch to an unapproved package source.
 1. If uv warns that `VIRTUAL_ENV` does not match the project's `.venv`, leave the unrelated
    virtual environment. Run the documented uv commands from the repository root.
    Do not use `--active` to select an unrelated environment.
-1. After you correct the package-source or TLS problem, run `uv sync` again.
-   Retry provisioning only after the package setup succeeds.
+1. After you correct the package-source or TLS problem, retry package setup.
+   Use `uv sync` for lab and development setup. If resource creation succeeded but
+   postprovision failed, use the runtime-only recovery steps below instead.
+
+### Resume postprovision after resource creation
+
+The postprovision hook installs runtime dependencies but excludes the `dev` group.
+It does not require `pylint` or `isort` solely through that group. Runtime package
+downloads can still fail. Excluding `dev` does not skip dependency resolution or
+repair a package-source or network problem.
+
+If Azure resource creation succeeded but the hook failed, do not delete the resources.
+After you correct any remaining package-source problem, run these commands from the
+repository root:
+
+1. Select the same azd environment that you used for provisioning.
+
+   ```bash
+   azd env select <environment-name>
+   ```
+
+1. Optionally, prepare runtime dependencies before retrying the hook.
+   The hook also installs these dependencies when needed.
+
+   ```bash
+   uv sync --no-dev
+   ```
+
+   This exact sync can remove development tools from the project's virtual environment.
+   Use `uv sync` when you need to restore the normal development environment.
+
+1. Run the postprovision hook again.
+
+   ```bash
+   azd hooks run postprovision
+   ```
+
+This command reruns the whole hook, not only the failed script. It can update search
+indexes, shared services, and generated onboarding files. It does not rerun Bicep
+infrastructure provisioning or delete the resources.
+
+The hook uses `--no-active` to keep the project environment even when the wizard
+supplies a different `VIRTUAL_ENV`. This suppresses the mismatch warning; it does not
+repair download errors or use the wizard's environment. Do not add `--active` to
+select an unrelated environment.
 
 ### Insufficient model quota
 
